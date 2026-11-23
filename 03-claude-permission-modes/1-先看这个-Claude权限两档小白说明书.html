@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claude 权限两档 · 小白说明书 · 复制提示词让 AI 帮你配好</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{
+  --bg:#f4f6f8; --paper:#ffffff; --ink:#17212b; --muted:#5a6875; --line:#dde4eb;
+  --accent:#0b6e7f; --accent-soft:#e3f3f5;
+  --orange:#ea580c; --orange-soft:#fff1e8;
+  --red:#d92d20; --red-soft:#fdeceb;
+  --ok:#16794c; --ok-soft:#e6f6ee;
+  --say:#eef3f7;
+  --f-body:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --f-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e151b; --paper:#151f28; --ink:#e5edf4; --muted:#97a6b3; --line:#263440;
+  --accent:#4ac2d2; --accent-soft:#15343b;
+  --orange:#fb923c; --orange-soft:#352113;
+  --red:#f87171; --red-soft:#3a1c1a;
+  --ok:#4cc38a; --ok-soft:#142f22;
+  --say:#1c2934; color-scheme:dark}}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.7}
+.wrap{max-width:780px;margin:0 auto;padding:24px 16px 64px;display:flex;flex-direction:column;gap:20px}
+
+.hero{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px 20px}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.badge.free{background:var(--ok-soft);color:var(--ok)}
+.badge.sys{background:var(--orange-soft);color:var(--orange)}
+h1{font-size:clamp(24px,6vw,34px);font-weight:900;line-height:1.22;margin:12px 0 8px}
+.lede{margin:0;color:var(--muted);font-size:15.5px}
+.goal-bar{margin-top:14px;padding:10px 14px;border-radius:10px;background:var(--orange-soft);color:var(--ink);font-size:14px;border-left:4px solid var(--orange)}
+.goal-bar + .goal-bar{margin-top:8px}
+
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 18px;min-width:0}
+h2{font-size:20px;font-weight:800;margin:0 0 12px;line-height:1.3}
+h3{font-size:16.5px;font-weight:700;margin:0 0 8px;line-height:1.35}
+p{margin:0 0 10px;overflow-wrap:break-word}
+p:last-child{margin-bottom:0}
+.muted{color:var(--muted);font-size:14px}
+code{font-family:var(--f-mono);font-size:.88em;background:var(--say);padding:1px 5px;border-radius:4px;word-break:break-all}
+
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+@media (max-width:600px){.grid-2{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.box b{display:block;font-size:14.5px;margin-bottom:3px}
+.box span{font-size:13.5px;color:var(--muted)}
+.box.good{border-left:4px solid var(--ok)}
+.box.bad{border-left:4px solid var(--muted)}
+.box.warn{border-left:4px solid var(--orange)}
+
+.prep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:600px){.prep{grid-template-columns:minmax(0,1fr)}}
+.prep-box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.prep-box b{display:block;font-size:14.5px;margin-bottom:3px}
+.prep-box span{font-size:13.5px;color:var(--muted)}
+
+.steps{display:flex;flex-direction:column;gap:14px}
+.step{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.step-head{display:flex;align-items:flex-start;gap:10px}
+.num{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--orange);color:#fff;font-weight:800;font-size:14px;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.step-title{flex:1;min-width:0}
+.step-title h3{margin:0 0 2px;font-size:16.5px}
+.who-tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:6px;margin-top:2px}
+.who-tag.ai{background:var(--accent-soft);color:var(--accent)}
+.who-tag.you{background:var(--orange-soft);color:var(--orange)}
+
+.prompt-box{position:relative;background:var(--say);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.prompt-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.prompt-lbl{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.03em}
+.copy-btn{flex:0 0 auto;font-family:var(--f-body);font-size:12.5px;font-weight:700;padding:4px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--paper);color:var(--accent);cursor:pointer}
+.copy-btn:active{transform:scale(.97)}
+.copy-btn.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.prompt-txt{font-size:14.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+
+.expect{background:var(--ok-soft);color:var(--ok);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:500}
+
+.list-orange{display:grid;gap:12px}
+.o-item{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:10px;padding:14px;min-width:0}
+.o-item b{display:block;font-size:15px;margin-bottom:4px}
+.o-item p{font-size:14px;color:var(--muted);margin:0 0 8px}
+.o-item p:last-child{margin-bottom:0}
+.o-item .prompt-box{margin-top:8px}
+
+details.fallback{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px}
+details.fallback summary{cursor:pointer;font-weight:700;color:var(--orange);list-style:none}
+details.fallback summary::-webkit-details-marker{display:none}
+details.fallback .fb-body{margin-top:8px;color:var(--muted);line-height:1.65}
+
+.foot{text-align:center;font-size:13px;color:var(--muted);padding-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="badges">
+      <span class="badge">小白够用版</span>
+      <span class="badge free">只动官方自带设置 · 不装插件</span>
+      <span class="badge sys">终端 + VS Code 双支持</span>
+    </div>
+    <h1>Claude 权限两档<br>小白说明书</h1>
+    <p class="lede">让 Claude Code 平时不烦你、要大干一场时一键放开。全程只用 Claude Code 自带的权限模式，不装任何插件、不改代码。</p>
+    <div class="goal-bar"><b>核心用法：</b>不用自己改配置文件、不用敲一行配置命令。把整个压缩包丢给你的 AI，复制下面第一句提示词发出去，剩下的它做，你只在几个关键点拍个板。</div>
+  </header>
+
+  <section class="card">
+    <h2>一、这是什么，装完能看到什么效果</h2>
+    <p>Claude Code 默认很小心：每改一个文件、每跑一条命令，都要先问你「允许吗」。干小活的时候还好，一旦让它批量整理文件、装依赖、清目录，你就会一路点确认点到手指发麻——很多人干脆一路点「全部允许」，反而更危险。</p>
+    <p>这套设置把权限分成了两档：平时用「Auto」，安全的操作它自己判断放行，你几乎不用点；碰上大活，切到「Bypass」，所有确认一次跳过。而真正会把东西删光、把代码强推上服务器的几类危险命令，哪一档都要你亲口答应才执行。</p>
+    <div class="grid-2">
+      <div class="box bad">
+        <b>没装之前</b>
+        <span>改几个文件就弹十几次确认；想图省事只能一路点允许，误删、覆盖没人拦。</span>
+      </div>
+      <div class="box good">
+        <b>装好之后</b>
+        <span>平时 Auto 自动放行，干活不被打断；要大权限时按一个键切档；删整个文件夹、强推这类事照样会问你。</span>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:12px">终端里的 Claude Code 和 VS Code 里的 Claude 扩展用的是同一份权限设置，配一次，两边都生效。</p>
+  </section>
+
+  <section class="card">
+    <h2>二、两种档位，装的时候挑一个</h2>
+    <p>两档都是 Claude Code 自带的功能，区别只在「平时默认站在哪一档」。安装时 AI 会把这个选择摆给你，你选一个就行：</p>
+    <div class="grid-2">
+      <div class="box good">
+        <b>选 A：平时 Auto，大活再切 Bypass</b>
+        <span>稳妥。平时 AI 拿不准的操作会问你一句；要做大活时你按几下切到 Bypass，做完再切回来。适合想给 AI 留个把关的。</span>
+      </div>
+      <div class="box warn">
+        <b>选 B：平时就常驻 Bypass，只拦住最危险的</b>
+        <span>零打扰。除了删整个目录、`sudo`、强推、撤销历史这几类，其他一律不弹。VS Code 里新开对话直接就是这一档，终端里也一样（装好后按一下就能进）。</span>
+      </div>
+    </div>
+    <div class="goal-bar"><b>选 B 要认下的代价：</b>覆盖文件、把资料传到网上这类操作不会被拦，出错了只能靠备份或版本记录找回。电脑里有不能出错的东西、又还没备份好，就选 A。</div>
+    <p class="muted">不管你选哪个，最危险的那几类命令都会先问你——这是这套设置的安全底线，被 AI 写进了「必须确认清单」，哪一档都绕不过去。</p>
+  </section>
+
+  <section class="card">
+    <h2>三、动手前只需准备</h2>
+    <div class="prep">
+      <div class="prep-box">
+        <b>1. 电脑系统</b>
+        <span>Mac 和 Windows 都能用。终端和 VS Code 装在不同系统上，AI 会按你的系统走不同的写法。</span>
+      </div>
+      <div class="prep-box">
+        <b>2. 已经装好 Claude Code</b>
+        <span>终端里能敲 <code>claude</code>，或者 VS Code 里装了 Claude 扩展并登录过。两个都有最好，只有其中一个也行。</span>
+      </div>
+      <div class="prep-box">
+        <b>3. 一个能改文件的 AI</b>
+        <span>Claude Code、Codex、Pi、WorkBuddy 等任意本地 AI 助手，能读文件、能改本机设置的那种。</span>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:12px">不需要买任何东西，不需要注册新账号，也不需要自己懂配置文件长什么样。</p>
+  </section>
+
+  <section class="card">
+    <h2>四、怎么装：复制这句话发给你的 AI</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-head">
+          <span class="num">1</span>
+          <div class="step-title">
+            <h3>把压缩包（或解压后的文件夹）拖给 AI，再发下面这句</h3>
+            <span class="who-tag ai">检查环境、改配置、自检全由 AI 完成</span>
+          </div>
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">首条安装提示词（点击复制）</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">请先读这个文件夹里的 2-发给你的AI-让它照着做.md，先检查我电脑的环境（系统、用的是哪个终端、Claude Code 版本、有没有装 VS Code 扩展），再照里面的步骤帮我配好「权限两档」，终端和 VS Code 两边都要能用。改任何一个文件之前先备份，只合并需要的设置，不要覆盖我原来的内容。遇到需要我拍板的地方就停下来问我，其他你自己做完，最后逐条验收并把结果告诉我。</div>
+        </div>
+        <div class="expect">装完该看到：终端里按 <b>Shift+Tab</b> 能把权限模式轮到 <b>bypass permissions</b>；VS Code 重载窗口后，输入框旁边的模式菜单里出现 <b>Bypass permissions</b>。这两处都看到了，就算装好。</div>
+      </div>
+
+      <div class="step">
+        <div class="step-head">
+          <span class="num">2</span>
+          <div class="step-title">
+            <h3>装好以后日常怎么切档（不用敲命令）</h3>
+            <span class="who-tag you">这一步是你自己按，AI 帮不了</span>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="box">
+            <b>终端里</b>
+            <span>平时直接敲 <code>claude</code> 用；要大权限时在对话里按 <b>Shift+Tab</b>，一直按到状态显示 <b>bypass permissions</b>；用完再按回来切到 Auto，或者退出重开。</span>
+          </div>
+          <div class="box">
+            <b>VS Code 里</b>
+            <span>点输入框旁边的权限模式菜单，选 <b>Bypass permissions</b>；用完切回 Auto。选了 B 档的话，新开对话默认就是 Bypass，什么都不用按。</span>
+          </div>
+        </div>
+        <p class="muted">切档随时都能切，不用重启、不用重新登录，也不用记住任何配置项。</p>
+      </div>
+
+      <div class="step">
+        <div class="step-head">
+          <span class="num">3</span>
+          <div class="step-title">
+            <h3>以后想调一调，还是发一句话</h3>
+            <span class="who-tag ai">AI 照 2 号文档改，改完再验收一遍</span>
+          </div>
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">日后调整提示词（按需要改括号里的话）</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">我想调整一下 Claude 的权限两档设置：把危险命令清单里的「删整个文件夹、sudo、强制推送、撤销提交」按我的需要增删（我想加/去掉的是：……），档位我想改成 A 还是 B（当前是：……）。请照 2-发给你的AI-让它照着做.md 里的格式帮我改，只合并、不覆盖我原来的设置，改完把每一项验收结果告诉我。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>五、哪些时候 AI 会停下来等你</h2>
+    <p class="muted">下面这几件事涉及你自己电脑的安全，或者只有你能决定，AI 不会替你按。看到它停下来问你，是正常的，不是出错：</p>
+    <div class="list-orange" style="margin-top:10px">
+      <div class="o-item">
+        <b>1. 让你选 A 档还是 B 档</b>
+        <p>它会先把两种档位的区别摆给你（就是上面第二节那张对比）。选 A 更稳妥，选 B 更省事但要认下「覆盖和上传不拦」的代价。还没备份好电脑里的重要东西，建议先选 A。</p>
+      </div>
+      <div class="o-item">
+        <b>2. 跟你确认「哪些危险命令一定要问我」</b>
+        <p>它会拿一份默认清单来问你：删整个文件夹的几种写法、<code>sudo</code>、强制推送、撤销提交。你想加别的（比如 <code>docker</code> 相关的、某个重要目录不许动）就告诉它；嫌哪条太烦也可以让它去掉。这一步定了，就是你以后唯一的「安全底线」。</p>
+      </div>
+      <div class="o-item">
+        <b>3. 让你重载一次 VS Code 窗口</b>
+        <p>VS Code 的设置改完不会立刻生效，要重载窗口。AI 会告诉你去做：在 VS Code 里按 <b>Cmd+Shift+P</b>（Windows 是 <b>Ctrl+Shift+P</b>）打开命令面板，输入 <b>Reload Window</b> 回车，或者在扩展菜单里点「重新加载」。重载完窗口会闪一下，这是正常的。</p>
+      </div>
+      <div class="o-item">
+        <b>4. 验收：它跑一遍，你看一眼</b>
+        <p>AI 会逐条做：终端里按 Shift+Tab 能不能轮到 bypass、VS Code 菜单里有没有 Bypass permissions、在 Bypass 会话里让它删个临时空文件夹看会不会问你。它会把结果念给你听，你确认「跟我看到的一样」就收工。</p>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">验收提示词</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">装完了，请照 2-发给你的AI-让它照着做.md 第 6 节的验收清单一条条跑一遍，每条告诉我「我该看到什么」和「实际是什么」。需要我自己按的地方（比如 Shift+Tab、重载 VS Code 窗口）你就停下来等我，我按完告诉你结果。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>六、卡住了怎么办</h2>
+    <div class="list-orange">
+      <div class="o-item">
+        <b>卡点 1：VS Code 的模式菜单里找不到 Bypass permissions</b>
+        <p>九成是窗口没重载，改完设置还停在旧状态。先重载窗口（<b>Cmd+Shift+P</b> → 输入 <b>Reload Window</b> 回车）；重载过还是没有，就让 AI 再查一遍设置有没有写进去。</p>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">排错提示词</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">我重载了 VS Code 窗口，模式菜单里还是没有 Bypass permissions。请照 2-发给你的AI-让它照着做.md 第 4.3、4.4 节核对我的 VS Code 设置是不是写进去了（注意我这份设置文件可能带注释，别整份覆盖），并检查是不是有多个窗口各有自己的设置文件。</div>
+        </div>
+      </div>
+
+      <div class="o-item">
+        <b>卡点 2：终端里按 Shift+Tab 轮不到 bypass</b>
+        <p>按 Shift+Tab 是依次轮换模式，会经过几个别的档才轮到 bypass，多按几下别急。轮一圈都没有 bypass，多半是「解锁」那一步没生效——新开一个终端窗口再试，新建的窗口才会读到刚改过的设置。</p>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">排错提示词</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">我新开了终端，按 Shift+Tab 轮换模式时看不到 bypass 这一档。请照 2-发给你的AI-让它照着做.md 第 4.2 节检查我启动 claude 的时候有没有带上解锁 bypass 的那个官方启动参数，并告诉我要不要重开终端。</div>
+        </div>
+      </div>
+
+      <div class="o-item">
+        <b>卡点 3：装完发现弹窗更多了，删个文件也来问我</b>
+        <p>那是「必须确认清单」被写得太宽了，把删单个文件也拦进去了。这套设置默认只拦「删整个文件夹」，不该拦单文件。让 AI 把多出来的规则去掉就行，不用重装。</p>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">排错提示词</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">现在连删单个文件都会弹确认，太烦了。请照 2-发给你的AI-让它照着做.md 第 4.1 节的默认清单把「必须确认清单」收窄到只拦递归删目录、sudo、强制推送、撤销提交这四类，不要拦删单个文件和覆盖文件，改完再验收一遍。</div>
+        </div>
+      </div>
+
+      <div class="o-item">
+        <b>卡点 4：担心太放开 / AI 说我的设置被公司管着改不动</b>
+        <p>担心太放开就把档位改回 A，或者让它把清单加严。如果是公司或团队统一管理的电脑，安全设置由上面锁定，你这边确实打不开 Bypass——AI 会如实告诉你，这种情况不要绕，去找公司的 IT。</p>
+        <details class="fallback">
+          <summary>还有别的情况？（点开）</summary>
+          <div class="fb-body">把报错原文、或者你不知道该怎么办的那一句，直接粘给你的 AI，并让它「照 2-发给你的AI-让它照着做.md 第 5 节的坑列表逐条对照排查」。2 号文档里已经写好：设置文件带注释时怎么改、改完找不到命令怎么办、模式轮换的顺序、多个 VS Code 窗口要各改各的、旧版本没有 Auto 模式怎么退回一档。真解决不了，把你电脑的系统、Claude Code 版本和报错原文发给我，我帮你看。</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>七、一句话记住</h2>
+    <div class="grid-2">
+      <div class="box good">
+        <b>平时</b>
+        <span>正常用 Claude Code，Auto 帮你放行安全操作，不用理它。</span>
+      </div>
+      <div class="box warn">
+        <b>要大权限</b>
+        <span>终端按 Shift+Tab、VS Code 点模式菜单，切到 Bypass permissions；干完切回来。删整个目录、sudo、强推，永远会先问你。</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    单文件离线说明书 · 用你浏览器自带的深浅色，手机上不用左右滑
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  document.querySelectorAll('.copy-btn').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var box = btn.closest('.prompt-box').querySelector('.prompt-txt');
+      var txt = box.textContent;
+      var ok = function(){
+        btn.textContent = '已复制';
+        btn.classList.add('done');
+        setTimeout(function(){
+          btn.textContent = '复制提示词';
+          btn.classList.remove('done');
+        }, 1500);
+      };
+      var fallback = function(){
+        var r = document.createRange();
+        r.selectNodeContents(box);
+        var s = getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+        btn.textContent = '已选中，按复制';
+      };
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(txt).then(ok, fallback);
+        } else { fallback(); }
+      }catch(e){ fallback(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+#!/bin/bash
+# 把官方微信重建成「微信2.app」：粉色图标 + 独立名字 + 独立数据目录，两个微信号可同时在线。
+# 聊天记录不受影响：微信2 的数据在 ~/Library/Containers/com.tencent.xinWeChat2，和 App 本体分开。
+# 官方微信更新后跑一次本脚本，微信2 就同步到同版本（否则微信会弹「去 App Store 更新」）。
+
+set -euo pipefail
+
+# 源和目标可以用环境变量覆盖，例如 SRC=/Volumes/xxx/WeChat.app
+SRC=${SRC:-/Applications/WeChat.app}
+DST=${DST:-/Applications/WeChat2.app}
+NEW="$DST.new"
+ARCHIVED=0   # 1 = 目标不在 /Applications 下，旧的不挪废纸篓
+BID=com.tencent.xinWeChat2
+NAME=微信2
+PINK_SHIFT=190   # 绿色→粉色的色相旋转角度，想换色改这里
+
+if pgrep -f "$DST/Contents/MacOS/WeChat" >/dev/null; then
+  echo "微信2 还在运行，先在菜单里退出它再同步。"
+  exit 1
+fi
+
+# 防止把微信2 降级：源版本比现有微信2 旧就停下来
+SRC_VER=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$SRC/Contents/Info.plist" 2>/dev/null)
+DST_VER=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$DST/Contents/Info.plist" 2>/dev/null || echo 0)
+if [ -n "$SRC_VER" ] && [ "$DST_VER" != "0" ]; then
+  newest=$(printf '%s\n%s\n' "$SRC_VER" "$DST_VER" | sort -V | tail -1)
+  if [ "$newest" != "$SRC_VER" ] && [ "${FORCE:-0}" != "1" ]; then
+    echo "源微信是 ${SRC_VER}，比现在的微信2（${DST_VER}）旧，不降级。真要降级用 FORCE=1。"
+    echo "想同步新版：SRC=/path/to/WeChat.app $0"
+    exit 1
+  fi
+fi
+
+echo "→ 从官方微信复制（约 1GB，稍等）"
+rm -rf "$NEW"
+ditto "$SRC" "$NEW"
+
+# App Store 版自带 _MASReceipt，复制后会冒充同一个 App，把 App Store 的更新队列搞乱（会判成 stale 并撤掉更新），所以去掉
+rm -rf "$NEW/Contents/_MASReceipt"
+
+PB=/usr/libexec/PlistBuddy
+$PB -c "Set :CFBundleIdentifier $BID" "$NEW/Contents/Info.plist"
+$PB -c "Set :CFBundleDisplayName $NAME" "$NEW/Contents/Info.plist"
+$PB -c "Set :CFBundleName $NAME" "$NEW/Contents/Info.plist"
+# 有 Assets.car 时系统优先用 CFBundleIconName 里的图标，去掉它才会读 AppIcon.icns
+$PB -c "Delete :CFBundleIconName" "$NEW/Contents/Info.plist" 2>/dev/null || true
+
+echo "→ 本地化显示名"
+for L in zh-Hans.lproj zh-Hant.lproj en.lproj; do
+  f="$NEW/Contents/Resources/$L/InfoPlist.strings"
+  [ -f "$f" ] || continue
+  python3 - "$f" "$NAME" <<'PY'
+import re, sys, pathlib
+f = pathlib.Path(sys.argv[1]); name = sys.argv[2]
+txt = f.read_bytes().decode("utf-16")
+for key in ("CFBundleDisplayName", "CFBundleName"):
+    txt = re.sub('("%s"\\s*=\\s*)"[^"]*"' % key, lambda m: m.group(1) + '"%s"' % name, txt)
+f.write_bytes(txt.encode("utf-16"))
+PY
+done
+
+echo "→ 粉色图标"
+python3 - "$NEW" "$PINK_SHIFT" <<'PY'
+import sys, os, colorsys, tempfile, subprocess, shutil
+import PIL.Image as Image
+
+app, shift = sys.argv[1], float(sys.argv[2]) / 360.0
+res = os.path.join(app, "Contents/Resources")
+src_icns = os.path.join(res, "AppIcon.icns")
+if not os.path.exists(src_icns):
+    print("   没有 AppIcon.icns，跳过"); sys.exit(0)
+
+tmp = tempfile.mkdtemp()
+iconset = os.path.join(tmp, "in.iconset")
+subprocess.run(["iconutil", "-c", "iconset", src_icns, "-o", iconset], check=True)
+out = os.path.join(tmp, "pink.iconset"); os.makedirs(out)
+
+for fn in os.listdir(iconset):
+    im = Image.open(os.path.join(iconset, fn)).convert("RGBA")
+    px = im.load()
+    for y in range(im.size[1]):
+        for x in range(im.size[0]):
+            r, g, b, a = px[x, y]
+            if a == 0:
+                continue
+            h, s, v = colorsys.rgb_to_hsv(r/255, g/255, b/255)
+            if s * 255 < 30 or v * 255 < 30:
+                continue
+            nr, ng, nb = colorsys.hsv_to_rgb((h + shift) % 1.0, s, v)
+            px[x, y] = (int(nr*255), int(ng*255), int(nb*255), a)
+    im.save(os.path.join(out, fn))
+
+subprocess.run(["iconutil", "-c", "icns", out, "-o", src_icns], check=True)
+shutil.rmtree(tmp)
+PY
+
+echo "→ 重新签名（本地 adhoc）"
+codesign --force --sign - "$NEW" >/dev/null 2>&1
+
+if [ -d "$DST" ]; then
+  if [ "${DST%%.new}" = "$DST" ] && [[ "$DST" == /Applications/* ]]; then
+    old="$HOME/.Trash/微信2-$(date +%Y%m%d-%H%M%S).app"
+    mv "$DST" "$old"
+    echo "→ 旧版本已挪到废纸篓：$old"
+  else
+    rm -rf "$DST"
+  fi
+fi
+
+mv "$NEW" "$DST"
+touch "$DST"
+echo "完成：微信2 = $($PB -c 'Print :CFBundleShortVersionString' "$DST/Contents/Info.plist")（官方微信 $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$SRC/Contents/Info.plist")）"

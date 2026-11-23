@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mac 官方微信双开同步 · 小白说明书 · 把压缩包丢给 AI 就装好</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 模板 A（工具包卡片流主力）：单文件、零外网资源、自动深浅色、手机 375px 零横向滚动 */
+:root{
+  --bg:#f4f6f8; --paper:#ffffff; --ink:#17212b; --muted:#5a6875; --line:#dde4eb;
+  --accent:#0b6e7f; --accent-soft:#e3f3f5;
+  --orange:#ea580c; --orange-soft:#fff1e8;
+  --red:#d92d20; --red-soft:#fdeceb;
+  --ok:#16794c; --ok-soft:#e6f6ee;
+  --say:#eef3f7;
+  --f-body:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --f-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e151b; --paper:#151f28; --ink:#e5edf4; --muted:#97a6b3; --line:#263440;
+  --accent:#4ac2d2; --accent-soft:#15343b;
+  --orange:#fb923c; --orange-soft:#352113;
+  --red:#f87171; --red-soft:#3a1c1a;
+  --ok:#4cc38a; --ok-soft:#142f22;
+  --say:#1c2934; color-scheme:dark}}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.7}
+.wrap{max-width:780px;margin:0 auto;padding:24px 16px 64px;display:flex;flex-direction:column;gap:20px}
+
+/* 顶部 Hero */
+.hero{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px 20px}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.badge.free{background:var(--ok-soft);color:var(--ok)}
+.badge.sys{background:var(--orange-soft);color:var(--orange)}
+h1{font-size:clamp(24px,6vw,34px);font-weight:900;line-height:1.22;margin:12px 0 8px}
+.lede{margin:0;color:var(--muted);font-size:15.5px}
+.goal-bar{margin-top:14px;padding:10px 14px;border-radius:10px;background:var(--orange-soft);color:var(--ink);font-size:14px;border-left:4px solid var(--orange)}
+.goal-bar + .goal-bar{margin-top:8px}
+
+/* 置顶红线提醒 */
+.redline{background:var(--red-soft);border:2px solid var(--red);border-radius:14px;padding:16px 18px}
+.redline-top{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.redline-tag{flex:0 0 auto;background:var(--red);color:#fff;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px}
+.redline h2{font-size:17px;font-weight:900;color:var(--red);margin:0;line-height:1.35}
+.redline p{margin:0 0 8px;font-size:14.5px}
+.redline p:last-child{margin-bottom:0}
+
+/* 通用卡片 */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 18px;min-width:0}
+h2{font-size:20px;font-weight:800;margin:0 0 12px;line-height:1.3}
+h3{font-size:16.5px;font-weight:700;margin:0 0 8px;line-height:1.35}
+p{margin:0 0 10px;overflow-wrap:break-word}
+p:last-child{margin-bottom:0}
+.muted{color:var(--muted);font-size:14px}
+code{font-family:var(--f-mono);font-size:.88em;background:var(--say);padding:1px 5px;border-radius:4px;word-break:break-all}
+
+/* 对比/亮点网格 */
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+@media (max-width:600px){.grid-2{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.box b{display:block;font-size:14.5px;margin-bottom:3px}
+.box span{font-size:13.5px;color:var(--muted)}
+.box.good{border-left:4px solid var(--ok)}
+.box.bad{border-left:4px solid var(--muted)}
+
+/* 准备项（3列，手机自动单列） */
+.prep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:600px){.prep{grid-template-columns:minmax(0,1fr)}}
+.prep-box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.prep-box b{display:block;font-size:14.5px;margin-bottom:3px}
+.prep-box span{font-size:13.5px;color:var(--muted)}
+
+/* 步骤列表 */
+.steps{display:flex;flex-direction:column;gap:14px}
+.step{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.step-head{display:flex;align-items:flex-start;gap:10px}
+.num{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--orange);color:#fff;font-weight:800;font-size:14px;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.step-title{flex:1;min-width:0}
+.step-title h3{margin:0 0 2px;font-size:16.5px}
+.who-tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:6px;margin-top:2px}
+.who-tag.ai{background:var(--accent-soft);color:var(--accent)}
+.who-tag.you{background:var(--orange-soft);color:var(--orange)}
+
+/* 提示词气泡 + 一键复制 */
+.prompt-box{position:relative;background:var(--say);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.prompt-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.prompt-lbl{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.03em}
+.copy-btn{flex:0 0 auto;font-family:var(--f-body);font-size:12.5px;font-weight:700;padding:4px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--paper);color:var(--accent);cursor:pointer}
+.copy-btn:active{transform:scale(.97)}
+.copy-btn.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.prompt-txt{font-size:14.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+
+/* 验收提示 */
+.expect{background:var(--ok-soft);color:var(--ok);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:500}
+
+/* 停下来等你 / 卡住了 */
+.list-orange{display:grid;gap:12px}
+.o-item{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:10px;padding:14px}
+.o-item b{display:block;font-size:15px;margin-bottom:4px}
+.o-item p{font-size:14px;color:var(--muted);margin:0 0 8px}
+.o-item p:last-child{margin-bottom:0}
+
+/* 折叠兜底 */
+details.fallback{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;margin-top:12px}
+details.fallback summary{cursor:pointer;font-weight:700;color:var(--orange);list-style:none}
+details.fallback summary::-webkit-details-marker{display:none}
+details.fallback .fb-body{margin-top:8px;color:var(--muted);line-height:1.65}
+
+/* 内联 SVG 示意图框 */
+.illus{background:var(--bg);border:1.5px dashed var(--line);border-radius:12px;padding:12px;margin-top:14px}
+.illus-cap{font-size:12.5px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.illus svg{display:block;width:100%;height:auto;max-width:100%}
+
+.foot{text-align:center;font-size:13px;color:var(--muted);padding-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="badges">
+      <span class="badge">小白 60% 够用版</span>
+      <span class="badge free">免费 · 只用官方微信本体</span>
+      <span class="badge sys">仅限 Mac</span>
+    </div>
+    <h1>Mac 微信双开同步：两个微信同时登，更新不掉记录</h1>
+    <p class="lede">在你已经装好的官方「微信」上，复制出一个粉色图标的「微信2」，两个微信号同时在线；以后官方微信升级了，让 AI 再跑一次同步，两个号的聊天记录都原封不动留着。</p>
+    <div class="goal-bar"><b>核心用法：</b>不用敲命令、不用看代码。把整个压缩包拖给你的 AI，复制下面那句话发出去就行。</div>
+  </header>
+
+  <section class="redline">
+    <div class="redline-top">
+      <span class="redline-tag">先看这里</span>
+      <h2>更新前，一定先彻底退出「微信2」</h2>
+    </div>
+    <p><b>1. 更新时先退出微信2。</b>菜单栏点「退出」，不是关窗口。微信2 还在运行的时候，AI 同步会撞车、可能把正在用的分身搞坏，所以 AI 会停下来先请你退出。</p>
+    <p><b>2. 不会影响你原来的微信聊天记录。</b>两个号的聊天数据各存各的地方，同步只换「微信2」这个 App 本体，聊天记录一条都不会动；原版「微信」更是完全不碰。</p>
+  </section>
+
+  <section class="card">
+    <h2>一、这是什么，装完能看到什么效果</h2>
+    <p>就是让你这台 Mac 上同时登两个微信号，而且两个微信的聊天记录分开存、互不覆盖。做的只是把官方微信复制一份并改个名字和图标，不用来路不明的第三方修改版。</p>
+    <div class="grid-2">
+      <div class="box bad">
+        <b>没装之前</b>
+        <span>一台 Mac 只能登一个微信号；换号要反复退出登录，聊天记录来回折腾。</span>
+      </div>
+      <div class="box good">
+        <b>装好之后</b>
+        <span>启动台里多一个粉色「微信2」，和原版同时开着、各登一个号；以后官方微信升级，喊 AI 同步一次，数据全在。</span>
+      </div>
+    </div>
+    <div class="illus">
+      <div class="illus-cap"><span>示意图 · 为什么双开互不串号、更新也不掉记录</span><span>（原版微信 ↔ 粉色微信2 独立双轨）</span></div>
+      <svg viewBox="0 0 680 185" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mac 微信双开独立存储示意图">
+        <rect x="4" y="4" width="672" height="177" rx="12" fill="#ffffff" stroke="#dde4eb"/>
+        <!-- 左侧：官方原版微信 -->
+        <rect x="24" y="20" width="276" height="145" rx="10" fill="#eef9f2" stroke="#16794c" stroke-width="1.5"/>
+        <rect x="40" y="34" width="44" height="44" rx="11" fill="#18a855"/>
+        <circle cx="55" cy="54" r="3" fill="#ffffff"/>
+        <circle cx="69" cy="54" r="3" fill="#ffffff"/>
+        <text x="98" y="52" font-size="15" font-weight="800" fill="#17212b">原版「微信」</text>
+        <text x="98" y="72" font-size="12.5" fill="#16794c">绿色官方本体 · 完全不改</text>
+        <rect x="40" y="94" width="244" height="54" rx="8" fill="#ffffff" stroke="#cde7d6"/>
+        <text x="54" y="116" font-size="12.5" font-weight="700" fill="#17212b">主号聊天记录（独立文件夹）</text>
+        <text x="54" y="136" font-size="12" fill="#5a6875">登录 1 号，平时照常升级使用</text>
+        <!-- 中间箭头：复制同步外壳 -->
+        <path d="M308 56 L372 56" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="5 3"/>
+        <polygon points="368,50 380,56 368,62" fill="#ea580c"/>
+        <rect x="308" y="26" width="68" height="22" rx="6" fill="#fff1e8" stroke="#ea580c"/>
+        <text x="342" y="41" text-anchor="middle" font-size="11" font-weight="700" fill="#ea580c">只换外壳</text>
+        <text x="342" y="122" text-anchor="middle" font-size="12" font-weight="700" fill="#5a6875">完全隔离</text>
+        <text x="342" y="138" text-anchor="middle" font-size="11" fill="#5a6875">互不覆盖</text>
+        <!-- 右侧：粉色微信2 -->
+        <rect x="380" y="20" width="276" height="145" rx="10" fill="#fff2f6" stroke="#e11d74" stroke-width="1.5"/>
+        <rect x="396" y="34" width="44" height="44" rx="11" fill="#ec4899"/>
+        <circle cx="411" cy="54" r="3" fill="#ffffff"/>
+        <circle cx="425" cy="54" r="3" fill="#ffffff"/>
+        <text x="454" y="52" font-size="15" font-weight="800" fill="#17212b">分身「微信2」</text>
+        <text x="454" y="72" font-size="12.5" fill="#be185d">粉色图标一眼区分 · 同步新版</text>
+        <rect x="396" y="94" width="244" height="54" rx="8" fill="#ffffff" stroke="#fbcfe8"/>
+        <text x="410" y="116" font-size="12.5" font-weight="700" fill="#17212b">副号聊天记录（独立文件夹）</text>
+        <text x="410" y="136" font-size="12" fill="#5a6875">登录 2 号，更新时记录一条都不丢</text>
+      </svg>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>二、动手前只需准备</h2>
+    <div class="prep">
+      <div class="prep-box">
+        <b>1. 电脑系统</b>
+        <span>必须是 Mac，并且已经装好官方「微信」（在「应用程序」里那个）。Windows 用不了。</span>
+      </div>
+      <div class="prep-box">
+        <b>2. 一个能改文件的 AI</b>
+        <span>Codex / WorkBuddy / Pi / Claude Code 等任意能执行终端命令的本地 AI 助手。</span>
+      </div>
+      <div class="prep-box">
+        <b>3. 额外准备（按需）</b>
+        <span>要登的第二个微信号（手机上的微信用来扫码）；不花额外费用，不需要任何密钥。</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>三、怎么装：复制这句话发给你的 AI</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-head">
+          <span class="num">1</span>
+          <div class="step-title">
+            <h3>把压缩包拖给 AI，再发下面这句</h3>
+            <span class="who-tag ai">检查环境、装脚本、生成粉色微信2、自检全由 AI 完成</span>
+          </div>
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">首条安装提示词（点击复制）</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">请先读这个文件夹里的 2-发给你的AI-让它照着做.md，先检查我电脑的环境，再按里面的步骤帮我把官方微信双开装好，并跑通第一次同步。过程中只有需要我登录、授权、填密码或拍板的地方才停下来告诉我，其他你自己做完。</div>
+        </div>
+        <div class="expect">装完验收标准：启动台或「应用程序」里出现粉色的「微信2」，点开能正常打开、能扫码登录第二个微信号；原版「微信」照常能用、聊天记录都在。</div>
+      </div>
+
+      <div class="step">
+        <div class="step-head">
+          <span class="num">2</span>
+          <div class="step-title">
+            <h3>以后官方微信升级了，怎么喊 AI 同步</h3>
+            <span class="who-tag you">你只需要彻底退出微信2，再说一句人话</span>
+          </div>
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">日常同步提示词（点击复制）</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">我已经彻底退出微信2 了，请照 2-发给你的AI-让它照着做.md，帮我跑一次同步，把官方微信的最新版同步给微信2，同步完检查一下，再告诉我可以打开了。</div>
+        </div>
+        <div class="expect">验收标准：AI 说同步完成，你重新打开粉色「微信2」，版本跟官方微信一致，两个号的聊天记录都还在。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>四、哪些时候 AI 会停下来等你</h2>
+    <p class="muted">下面这几件事涉及系统安全或你自己的决定，AI 不会替你乱点，做到这里会停下来问你：</p>
+    <div class="list-orange" style="margin-top:10px">
+      <div class="o-item">
+        <b>1. 系统弹「无法验证开发者」—— 你去点「仍要打开」</b>
+        <p>第一次打开粉色「微信2」时可能被系统拦一次。到「系统设置 → 隐私与安全性」，在下面找到「微信2」点「仍要打开」，再确认一次就能开。</p>
+      </div>
+      <div class="o-item">
+        <b>2. 麦克风、通知、网络这类权限弹窗 —— 点「允许」</b>
+        <p>本地重新签过名的 App，系统每次同步后可能重新问一遍权限，属正常现象，点「允许」即可。</p>
+      </div>
+      <div class="o-item">
+        <b>3. 扫码登录第二个微信号 —— 你自己动手</b>
+        <p>微信2 打开后用手机微信扫码登录另一个号，AI 不接触你的账号密码。</p>
+      </div>
+      <div class="o-item">
+        <b>4. 以后要卸载、连聊天数据一起清 —— 必须先经你确认</b>
+        <p>不想用了，让 AI 把「微信2」拖进废纸篓就行；但「连分身的聊天数据一起删」这一步，AI 一定会先问你，你确认了才动。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>五、卡住了怎么办</h2>
+    <div class="list-orange">
+      <div class="o-item">
+        <b>卡点 1：AI 报「微信2 正在运行」不让同步</b>
+        <p>就是微信2 没退干净。菜单栏点「退出」彻底关掉（关窗口不算退），然后重发下面这句。</p>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">排错提示词</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">我已经彻底退出微信2 了，请先确认它没在运行，再重新帮我同步一次。</div>
+        </div>
+      </div>
+      <div class="o-item">
+        <b>卡点 2：微信2 的图标还是绿色，或者打开提示版本过旧</b>
+        <p>可能是这台电脑上缺一个做图的小工具（Pillow），或者分身没跟上最新版。直接把下面这句丢给 AI，让它自己补齐。</p>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">排错提示词</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">微信2 的图标没变成粉色／提示版本过旧，请对照 2-发给你的AI-让它照着做.md 里的排错和实现细节先检查环境并帮我修好，修完重新验证一遍。</div>
+        </div>
+      </div>
+      <div class="o-item">
+        <b>卡点 3：其他任何报错</b>
+        <p>别自己折腾，把报错截图或原文直接扔给 AI。</p>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">排错提示词</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">刚才这一步报错了，请对照 2-发给你的AI-让它照着做.md 里的排错清单先检查环境并帮我修好，修完重新验证一遍。</div>
+        </div>
+      </div>
+    </div>
+
+    <details class="fallback">
+      <summary>想改分身的名字或颜色？想彻底卸载？（点开看）</summary>
+      <div class="fb-body">
+        改名字、改颜色、换同步来源这些都不用你自己改文件，跟 AI 说一句「帮我把微信2 改成别的名字 / 换成别的颜色」即可，它照 2 号文档里写的参数帮你调。<br>
+        卸载：跟 AI 说「帮我卸载微信2」，它会把 App 本体删掉；分身的聊天数据目录会单独问你确认后才清。
+      </div>
+    </details>
+  </section>
+
+  <footer class="foot">
+    单文件离线说明书 · 断网也能打开
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  document.querySelectorAll('.copy-btn').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var box = btn.closest('.prompt-box').querySelector('.prompt-txt');
+      var txt = box.textContent;
+      var ok = function(){
+        btn.textContent = '已复制';
+        btn.classList.add('done');
+        setTimeout(function(){
+          btn.textContent = '复制提示词';
+          btn.classList.remove('done');
+        }, 1500);
+      };
+      var fallback = function(){
+        var r = document.createRange();
+        r.selectNodeContents(box);
+        var s = getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+        btn.textContent = '已选中，按复制';
+      };
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(txt).then(ok, fallback);
+        } else { fallback(); }
+      }catch(e){ fallback(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
